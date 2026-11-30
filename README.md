@@ -2,6 +2,12 @@
 
 Et enkelt filmbibliotek til en Windows 10-PC. Ikonet **Mine filmer** på skrivebordet åpner siden. Den finner filmer og serier på PC-en og på harddisker som er plugget inn, viser store plakater og stor tekst, og spiller av i **VLC** fra der du slapp sist.
 
+## Se installasjonsvideoen
+
+[![Se hvordan du installerer Mine filmer på Windows 10](docs/installasjon-poster.png)](docs/installasjon.mp4)
+
+En stum video på ca. 2 minutter som viser stegene på Windows 10, med stor norsk tekst. Trykk på bildet for å åpne [installasjon.mp4](docs/installasjon.mp4).
+
 ## Slik installerer du (Windows 10) – steg for steg
 
 ### Det du trenger

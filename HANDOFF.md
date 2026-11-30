@@ -178,6 +178,14 @@ unittest for title cleaning, episode parsing, folder grouping on tmp trees, tras
 - `python app/server.py --demo` and click through search, filter, category, detail, trash confirm (cancel), play (VLC missing message is acceptable on Linux).
 - UI must show Norwegian copy and the 1-hour resume on the seeded movie.
 
+## Installasjonsvideo
+
+A silent 114-second motion-graphic guide lives at `docs/installasjon.mp4` (1920×1080, H.264, no audio), with a poster at `docs/installasjon-poster.png`. The README section «Se installasjonsvideoen» links the poster to the mp4.
+
+The video follows the real Windows 10 flow in Norwegian: VLC first (videolan.org) if needed, GitHub Code → Download ZIP, Nedlastinger → right-click filmer-main.zip → Pakk ut alle → Pakk ut, double-click Installer.bat, SmartScreen «Mer info» → «Kjør likevel», wait for the console, desktop shortcut «Mine filmer», first launch, then «Skann på nytt». It ends with a real screenshot of the redesigned UI.
+
+Source and renderer are in `docs/video-src/` (HTML/CSS/JS timeline + `render.mjs`). Regenerate with Chrome + `npm install` + `node render.mjs`, then ffmpeg as documented there. Do not commit `node_modules` or frame folders.
+
 ## Out of scope
 
 Accounts, cloud sync, transcoding, subtitles editor, scraping pirate sites, an in-browser player, Electron.

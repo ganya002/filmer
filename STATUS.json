@@ -2,11 +2,11 @@
   "project": "Mine filmer",
   "summary": "Local Norwegian movie/series library for an old Windows 10 laptop. Netflix-like, lightweight, opens VLC, remembers playback position, categories, posters, recycle bin, desktop shortcut.",
   "phase": "published",
-  "updated": "2026-11-30T08:35:58Z",
+  "updated": "2026-11-30T13:24:30Z",
   "owner_github": "ganya002",
   "repository": "https://github.com/ganya002/filmer",
   "language_ui": "nb-NO",
-  "next_step": "The Netflix-style UI is on origin/main. Read HANDOFF.md before editing. Run python3 -m unittest discover -s tests. Do not swap the stack. Never force-push. Next real-world step is install and test on the step-dad Windows 10 laptop (Installer.bat, VLC, a real disk scan, resume, Explorer, Recycle Bin). Only change the UI if Gabriel asks for tweaks.",
+  "next_step": "The Netflix-style UI and the silent Norwegian install video (docs/installasjon.mp4) are on origin/main. Read HANDOFF.md before editing. Run python3 -m unittest discover -s tests. Do not swap the stack. Never force-push. Next real-world step is install and test on the step-dad Windows 10 laptop; he can watch the video first, then run Installer.bat (VLC, a real disk scan, resume, Explorer, Recycle Bin). Only change the UI if Gabriel asks for tweaks.",
   "done": [
     "Stdlib Python server on 127.0.0.1:47631",
     "Drive scanner, movie/series grouping, Norwegian UI",
@@ -18,7 +18,8 @@
     "App icon",
     "Unit tests",
     "Published to https://github.com/ganya002/filmer",
-    "Frontend redesigned: Netflix-like billboard, poster rows, red accent, no gold/Georgia dashboard. Pushed to origin/main after Gabriel approved the screenshots."
+    "Frontend redesigned: Netflix-like billboard, poster rows, red accent, no gold/Georgia dashboard. Pushed to origin/main after Gabriel approved the screenshots.",
+    "Silent Norwegian install video (docs/installasjon.mp4, poster, README link, source in docs/video-src/). Pushed to origin/main."
   ],
   "not_done": [
     "Install and test on the step-dad Windows 10 laptop"

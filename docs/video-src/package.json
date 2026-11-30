@@ -1,0 +1,14 @@
+{
+  "name": "mine-filmer-installasjonsvideo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "stills": "node render.mjs --stills",
+    "poster": "node render.mjs --poster",
+    "frames": "node render.mjs",
+    "encode": "ffmpeg -y -framerate 30 -i ../.frames-tmp/frame-%05d.jpg -an -c:v libx264 -pix_fmt yuv420p -profile:v high -level 4.1 -crf 20 -preset medium -movflags +faststart -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -vf scale=1920:1080:flags=lanczos,format=yuv420p ../installasjon.mp4"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^24.15.0"
+  }
+}

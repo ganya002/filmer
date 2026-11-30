@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <title>Slik installerer du Mine filmer</title>
+  <link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div id="stage">
+  <div id="world">
+    <div id="desktop"></div>
+
+    <div id="desk-icons">
+      <div class="desk-icon" id="icon-bin">
+        <svg class="pic" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#cfd6dc" d="M16 10h16l2 4h8v3H6v-3h8z"/>
+          <path fill="#e8edf1" d="M12 17h24l-2 24H14z"/>
+          <path fill="#9aa3ab" d="M20 22h2v15h-2zm6 0h2v15h-2z"/>
+        </svg>
+        <div class="label">Papirkurv</div>
+      </div>
+      <div class="desk-icon" id="icon-pc">
+        <svg class="pic" viewBox="0 0 48 48" aria-hidden="true">
+          <rect x="6" y="8" width="36" height="24" rx="2" fill="#2d8cf0"/>
+          <rect x="8" y="10" width="32" height="20" fill="#0b2a4a"/>
+          <path fill="#c5c5c5" d="M18 34h12l2 4H16z"/>
+        </svg>
+        <div class="label">Denne PC-en</div>
+      </div>
+      <div class="desk-icon" id="icon-edge">
+        <svg class="pic" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="16" fill="#0a6cd6"/>
+          <path fill="#36c5f0" d="M12 26c3 8 14 12 22 6 3-2 5-6 5-8-8 6-18 2-22-4 0 2-2 4-5 6z"/>
+          <circle cx="26" cy="20" r="7" fill="#fff"/>
+        </svg>
+        <div class="label">Microsoft Edge</div>
+      </div>
+      <div class="desk-icon" id="icon-mine" data-target="desktop-shortcut">
+        <img class="pic" src="assets/icon-64.png" width="52" height="52" alt="">
+        <div class="label">Mine filmer</div>
+      </div>
+    </div>
+
+    <!-- Edge -->
+    <div id="edge" class="window maximized">
+      <div class="titlebar">
+        <div class="edge-tabs">
+          <div class="edge-tab">
+            <span class="fav" id="edge-fav"></span>
+            <span id="edge-tab-title">Ny fane</span>
+          </div>
+        </div>
+        <div class="tb-btns"><b>─</b><b>□</b><b class="close">×</b></div>
+      </div>
+      <div class="edge-nav">
+        <div class="nav-btn" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg>
+        </div>
+        <div class="nav-btn">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg>
+        </div>
+        <div class="nav-btn">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M13 8A5 5 0 1 1 8 3h2"/><path d="M8 1l3 2-3 2"/></svg>
+        </div>
+        <div class="omnibox">
+          <svg class="lock" width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 5V4a3 3 0 0 1 6 0v1h1v6H2V5h1zm2 0h2V4a1 1 0 1 0-2 0v1z"/></svg>
+          <span id="omnibox-url">https://www.videolan.org/vlc/</span>
+        </div>
+      </div>
+      <div id="edge-body">
+        <div id="page-vlc" class="page">
+          <div class="vlc-top">
+            <svg width="28" height="28" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#e85e0c" d="M24 4l14 36H10z"/>
+              <path fill="#f0c14b" d="M24 10l10 28H14z"/>
+              <path fill="#fff" d="M24 16l6 20h-12z" opacity=".35"/>
+            </svg>
+            VideoLAN
+          </div>
+          <div class="vlc-hero">
+            <svg width="120" height="120" viewBox="0 0 48 48" aria-hidden="true">
+              <path fill="#e85e0c" d="M24 2l16 42H8z"/>
+              <path fill="#f4a53a" d="M24 8l12 32H12z"/>
+              <path fill="#ffe08a" d="M24 14l7 24H17z"/>
+            </svg>
+            <h1>VLC media player</h1>
+            <p>Gratis avspiller til Windows. Du trenger VLC for å se filmene i Mine filmer.</p>
+            <button type="button" id="vlc-download" data-target="vlc-download">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><path d="M12 4v12m0 0l-5-5m5 5l5-5"/><path d="M4 19h16"/></svg>
+              Last ned VLC
+            </button>
+            <div class="vlc-note">Gratis for Windows 10 · videolan.org</div>
+          </div>
+        </div>
+
+        <div id="page-github" class="page">
+          <div class="gh-top">
+            <svg class="gh-mark" viewBox="0 0 16 16" fill="#1f2328" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8a8 8 0 0 0 5.47 7.59c.4.07.55-.17.55-.38v-1.33C3.84 14.6 3.36 13.3 3.36 13.3c-.36-.92-.88-1.16-.88-1.16-.72-.5.05-.49.05-.49.8.06 1.22.83 1.22.83.71 1.21 1.87.86 2.33.66.07-.52.28-.86.5-1.06-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.22 2.2.82A7.6 7.6 0 0 1 8 3.88c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48v2.2c0 .21.15.46.55.38A8 8 0 0 0 16 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+            <strong style="font-size:16px">GitHub</strong>
+            <div class="gh-search">Søk eller hopp til…</div>
+          </div>
+          <div class="gh-body">
+            <div class="gh-crumb">
+              <a>ganya002</a><span class="sep">/</span><span class="repo">filmer</span>
+              <span style="margin-left:8px;font-size:12px;border:1px solid #d0d7de;border-radius:10px;padding:1px 8px;color:#656d76;font-weight:600">Public</span>
+            </div>
+            <div class="gh-row">
+              <div class="gh-desc">Et enkelt filmbibliotek til en Windows 10-PC. Ikonet Mine filmer på skrivebordet åpner siden.</div>
+              <div class="gh-actions">
+                <div class="gh-btn">Star</div>
+                <button type="button" id="gh-code" data-target="gh-code">
+                  Code
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 4l4 4 4-4"/></svg>
+                </button>
+                <div id="gh-menu">
+                  <div class="gh-menu-h">Klon</div>
+                  <div class="gh-clone">https://github.com/ganya002/filmer.git</div>
+                  <div class="gh-item">Open with GitHub Desktop</div>
+                  <div class="gh-item" id="gh-zip" data-target="gh-zip">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 2v8m0 0L5 7m3 3l3-3M3 12h10" stroke="currentColor" stroke-width="1.4" fill="none"/></svg>
+                    Download ZIP
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="gh-files">
+              <div class="gh-files-h">ganya002 / filmer · hovedgrenen main</div>
+              <div class="gh-file">app</div>
+              <div class="gh-file">assets</div>
+              <div class="gh-file">installer</div>
+              <div class="gh-file">web</div>
+              <div class="gh-file">Installer.bat</div>
+              <div class="gh-file">README.md</div>
+            </div>
+          </div>
+        </div>
+
+        <div id="page-app" class="page">
+          <div id="app-empty-view">
+            <div class="app-top">
+              <div class="app-brand">
+                <span class="brand-mark"></span>
+                <span class="brand-name">Mine filmer</span>
+              </div>
+              <div class="app-nav">
+                <span class="on">Hjem</span>
+                <span>Filmer</span>
+                <span>Serier</span>
+                <span>Ikke sett</span>
+              </div>
+              <div class="app-search">Søk etter film eller serie</div>
+              <button type="button" class="app-btn" id="scan-btn" data-target="scan-btn">Skann på nytt</button>
+              <button type="button" class="app-btn">Innstillinger</button>
+            </div>
+            <div class="app-empty">Ingen filmer funnet ennå. Koble til harddisken og trykk Skann på nytt.</div>
+          </div>
+          <div id="app-full">
+            <img src="assets/home.png" alt="Mine filmer med filmplakater">
+          </div>
+        </div>
+
+        <div id="download-bar" class="download-bar">
+          <div class="name">filmer-main.zip</div>
+          <div class="st" id="dl-st">Laster ned…</div>
+          <div class="meter"><i id="dl-meter"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Explorer -->
+    <div id="explorer" class="window maximized">
+      <div class="titlebar">
+        <svg class="app-ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="#ffc83d" d="M1 3h6l1 2h7v9H1z"/></svg>
+        <div class="title" id="exp-title">Nedlastinger</div>
+        <div class="tb-btns"><b>─</b><b>□</b><b class="close">×</b></div>
+      </div>
+      <div class="exp-bar">
+        <span class="exp-cmd">Ny</span>
+        <span class="exp-cmd">Kopier</span>
+        <span class="exp-cmd">Lim inn</span>
+        <span class="exp-cmd">Slett</span>
+      </div>
+      <div class="addr-row">
+        <div class="addr" id="exp-addr">
+          <svg width="14" height="14" viewBox="0 0 16 16"><path fill="#ffc83d" d="M1 3h6l1 2h7v9H1z"/></svg>
+          <span id="exp-path">Hurtigtilgang ▸ Nedlastinger</span>
+        </div>
+        <div class="exp-search">Søk i Nedlastinger</div>
+      </div>
+      <div class="exp-body">
+        <div class="exp-side">
+          <div class="side-item">Hurtigtilgang</div>
+          <div class="side-item" id="side-desk">Skrivebord</div>
+          <div class="side-item on" id="side-dl">Nedlastinger</div>
+          <div class="side-item">Dokumenter</div>
+          <div class="side-item">Bilder</div>
+          <div class="side-item">Videoer</div>
+          <div class="side-item">Denne PC-en</div>
+        </div>
+        <div class="exp-main">
+          <div class="files" id="files-downloads">
+            <div class="file sel" id="zip-file" data-target="zip-file">
+              <svg class="pic" viewBox="0 0 48 48" aria-hidden="true">
+                <path fill="#f4c542" d="M6 12h16l3 4h17v22H6z"/>
+                <path fill="#ffe08a" d="M6 18h36v20H6z"/>
+                <rect x="22" y="10" width="5" height="5" fill="#333"/>
+                <rect x="22" y="16" width="5" height="5" fill="#eee"/>
+                <rect x="22" y="22" width="5" height="5" fill="#333"/>
+                <rect x="22" y="28" width="5" height="5" fill="#eee"/>
+                <rect x="22" y="34" width="5" height="4" fill="#333"/>
+              </svg>
+              <div class="name">filmer-main.zip</div>
+            </div>
+          </div>
+          <div class="files" id="files-extracted" style="display:none">
+            <div class="file" id="folder-app">
+              <svg class="pic" viewBox="0 0 48 48"><path fill="#ffc83d" d="M6 12h16l3 4h17v22H6z"/><path fill="#ffe08a" d="M6 18h36v20H6z"/></svg>
+              <div class="name">app</div>
+            </div>
+            <div class="file">
+              <svg class="pic" viewBox="0 0 48 48"><path fill="#ffc83d" d="M6 12h16l3 4h17v22H6z"/><path fill="#ffe08a" d="M6 18h36v20H6z"/></svg>
+              <div class="name">assets</div>
+            </div>
+            <div class="file">
+              <svg class="pic" viewBox="0 0 48 48"><path fill="#ffc83d" d="M6 12h16l3 4h17v22H6z"/><path fill="#ffe08a" d="M6 18h36v20H6z"/></svg>
+              <div class="name">installer</div>
+            </div>
+            <div class="file">
+              <svg class="pic" viewBox="0 0 48 48"><path fill="#ffc83d" d="M6 12h16l3 4h17v22H6z"/><path fill="#ffe08a" d="M6 18h36v20H6z"/></svg>
+              <div class="name">web</div>
+            </div>
+            <div class="file sel" id="installer-bat" data-target="installer-bat">
+              <svg class="pic" viewBox="0 0 48 48" aria-hidden="true">
+                <rect x="7" y="8" width="34" height="28" rx="2" fill="#2b2b2b"/>
+                <rect x="9" y="10" width="30" height="18" fill="#0b1a0b"/>
+                <path d="M13 14l4 3-4 3" stroke="#7cfc7c" stroke-width="1.6" fill="none"/>
+                <circle cx="34" cy="30" r="7" fill="#5a5a5a"/>
+                <circle cx="34" cy="30" r="4" fill="#c8c8c8"/>
+              </svg>
+              <div class="name">Installer.bat</div>
+            </div>
+            <div class="file">
+              <svg class="pic" viewBox="0 0 48 48">
+                <rect x="10" y="6" width="24" height="32" rx="2" fill="#f4f4f4" stroke="#bbb"/>
+                <path d="M16 16h12M16 22h12M16 28h8" stroke="#999" stroke-width="2"/>
+              </svg>
+              <div class="name">README.md</div>
+            </div>
+            <div class="file">
+              <svg class="pic" viewBox="0 0 48 48">
+                <rect x="7" y="8" width="34" height="28" rx="2" fill="#2b2b2b"/>
+                <rect x="9" y="10" width="30" height="18" fill="#0b1a0b"/>
+                <path d="M13 14l4 3-4 3" stroke="#7cfc7c" stroke-width="1.6" fill="none"/>
+              </svg>
+              <div class="name">Start Mine filmer.bat</div>
+            </div>
+          </div>
+
+          <div id="ctx">
+            <div class="ctx-item">Åpne</div>
+            <div class="ctx-sep"></div>
+            <div class="ctx-item hot" id="ctx-extract" data-target="ctx-extract">
+              <svg class="ico" viewBox="0 0 16 16"><path fill="#c9a227" d="M1 3h6l1 2h7v9H1z"/></svg>
+              Pakk ut alle
+            </div>
+            <div class="ctx-item">Klipp ut</div>
+            <div class="ctx-item">Kopier</div>
+            <div class="ctx-sep"></div>
+            <div class="ctx-item">Slett</div>
+            <div class="ctx-item">Egenskaper</div>
+          </div>
+
+          <div id="extract" data-target="extract-dialog">
+            <div class="dlg-bar">
+              <svg width="14" height="14" viewBox="0 0 16 16"><path fill="#c9a227" d="M1 3h6l1 2h7v9H1z"/></svg>
+              Pakk ut komprimerte mapper (zip)
+              <div class="tb-btns" style="margin-left:auto"><b class="close">×</b></div>
+            </div>
+            <div class="dlg-body">
+              <h2>Pakk ut filer</h2>
+              <p>Velg en målmappe og pakk ut filene.</p>
+              <div id="extract-path" data-target="extract-path">C:\Users\Bruker\Nedlastinger\filmer-main</div>
+            </div>
+            <div class="dlg-body" style="padding-top:0">
+              <div class="dlg-check"><span class="box">✓</span> Vis utpakkede filer når de er klare</div>
+            </div>
+            <div class="dlg-actions">
+              <button type="button" class="win-btn primary" id="extract-btn" data-target="extract-btn">Pakk ut</button>
+              <button type="button" class="win-btn">Avbryt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="exp-status" id="exp-status">1 element merket</div>
+    </div>
+
+    <!-- SmartScreen -->
+    <div id="smartscreen-dim"></div>
+    <div id="smartscreen">
+      <div class="ss-inner">
+        <div class="ss-head">
+          <svg width="44" height="44" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#0078d7" d="M24 4l16 6v14c0 11-7 18-16 22C15 42 8 35 8 24V10z"/>
+            <path fill="#fff" d="M22 14h4v14h-4zm0 16h4v4h-4z"/>
+          </svg>
+          <div>
+            <h2>Windows beskyttet PC-en</h2>
+            <p>Windows Defender SmartScreen hindret at et ukjent program startet. Hvis du kjører dette programmet, kan PC-en være i fare.</p>
+          </div>
+        </div>
+        <div class="ss-meta">
+          <div><b>Program:</b> &nbsp; Installer.bat</div>
+          <div><b>Utgiver:</b> &nbsp; Ukjent utgiver</div>
+        </div>
+        <div class="ss-more-link" id="ss-more" data-target="ss-more">Mer info</div>
+        <div id="ss-anyway" data-target="ss-anyway">Kjør likevel</div>
+      </div>
+      <div class="ss-actions">
+        <button type="button" id="ss-dont">Ikke kjør</button>
+      </div>
+    </div>
+
+    <!-- Console -->
+    <div id="cmd">
+      <div class="titlebar">
+        <span class="title">C:\Users\Bruker\Nedlastinger\filmer-main\Installer.bat</span>
+        <div class="tb-btns"><b>─</b><b>□</b><b class="close">×</b></div>
+      </div>
+      <div id="cmd-body"></div>
+    </div>
+
+    <!-- Taskbar -->
+    <div id="taskbar">
+      <div class="tb-item" title="Start">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <path fill="#fff" d="M1 1h6.5v6.5H1zM8.5 1H15v6.5H8.5zM1 8.5H7.5V15H1zM8.5 8.5H15V15H8.5z"/>
+        </svg>
+      </div>
+      <div class="tb-search">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5L14 14"/></svg>
+        Skriv her for å søke
+      </div>
+      <div class="tb-item" id="tb-edge">
+        <svg width="22" height="22" viewBox="0 0 48 48"><circle cx="24" cy="24" r="16" fill="#0a6cd6"/><path fill="#36c5f0" d="M12 26c3 8 14 12 22 6 3-2 5-6 5-8-8 6-18 2-22-4 0 2-2 4-5 6z"/><circle cx="26" cy="20" r="7" fill="#fff"/></svg>
+      </div>
+      <div class="tb-item" id="tb-explorer">
+        <svg width="20" height="20" viewBox="0 0 16 16"><path fill="#ffc83d" d="M1 3h6l1 2h7v9H1z"/><path fill="#ffe08a" d="M1 6h14v8H1z"/></svg>
+      </div>
+      <div class="tb-item" id="tb-cmd">
+        <svg width="18" height="18" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="12" rx="1" fill="#111"/><path d="M3 5l3 3-3 3" stroke="#ddd" stroke-width="1.2" fill="none"/></svg>
+      </div>
+      <div id="tray">
+        <div class="tray-ico">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="#eee"><path d="M2 8c3-4 9-4 12 0" stroke="#eee" stroke-width="1.3" fill="none"/><path d="M4.5 9.5c2-2.4 5-2.4 7 0" stroke="#eee" stroke-width="1.3" fill="none"/><circle cx="8" cy="12" r="1.2"/></svg>
+        </div>
+        <div class="tray-ico">NOR</div>
+        <div id="clock">14:03<br>30.11.2026</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="spot"><div id="spot-box"></div></div>
+  <div id="ripple"></div>
+  <div id="cursor">
+    <svg width="36" height="42" viewBox="0 0 36 42" aria-hidden="true">
+      <path d="M3 2.2 L3 32.5 L11.2 24.8 L17.6 38.2 L23.2 35.8 L16.6 22.2 L28.6 22.2 Z"
+            fill="#fff" stroke="#111" stroke-width="1.7" stroke-linejoin="round"/>
+    </svg>
+  </div>
+
+  <div id="caption" class="top">
+    <div class="step" id="cap-step">Steg 1 av 8</div>
+    <div class="line" id="cap-line"></div>
+  </div>
+
+  <div id="plate">
+    <div id="poster-bg"></div>
+    <div class="play-badge" id="play-badge" style="display:none"><i></i></div>
+    <div class="plate-mark" id="plate-mark"></div>
+    <h1 id="plate-title">Mine filmer</h1>
+    <div class="sub" id="plate-sub"></div>
+    <div class="hint" id="plate-hint"></div>
+  </div>
+</div>
+<script src="guide.js"></script>
+</body>
+</html>
