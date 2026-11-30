@@ -7,6 +7,7 @@
   const dialog = document.getElementById("dialog");
   const toast = document.getElementById("toast");
   const search = document.getElementById("q");
+  const topbar = document.getElementById("top");
 
   let library = { items: [], categories: [], scan: {}, demo: false, vlc: false, roots: [] };
   let ui = {
@@ -16,6 +17,7 @@
     category: "",
     sort: "tittel",
     page: 0,
+    continueOnly: false,
   };
   let detail = null;
   let toastTimer = 0;
@@ -26,6 +28,22 @@
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
     });
   }
+
+  function svg(inner, label) {
+    const labeled = label
+      ? ' role="img" aria-label="' + esc(label) + '"'
+      : ' aria-hidden="true"';
+    return '<svg' + labeled + ' viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + inner + "</svg>";
+  }
+
+  const ic = {
+    play: '<polygon fill="currentColor" stroke="none" points="8,4 20,12 8,20"/>',
+    left: '<path d="M15 5l-7 7 7 7"/>',
+    right: '<path d="M9 5l7 7-7 7"/>',
+    folder: '<path d="M3 8h7l2 2h9v9H3z"/>',
+    back: '<path d="M15 5l-7 7 7 7"/><path d="M8 12h11"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/>',
+  };
 
   function api(path, body) {
     const opts = { headers: {} };
@@ -104,8 +122,9 @@
       .sort(function (a, b) { return (b.resume.updated || 0) - (a.resume.updated || 0); });
   }
 
-  function poster(item) {
-    return '<img src="/poster/' + esc(item.id) + '" alt="" width="200" height="300" loading="lazy">';
+  function poster(item, eager) {
+    const extra = eager ? " fetchpriority=\"high\"" : ' loading="lazy"';
+    return '<img src="/poster/' + esc(item.id) + '" alt="" width="200" height="300" decoding="async"' + extra + ">";
   }
 
   function card(item) {
@@ -117,18 +136,18 @@
     const bar = pct >= 2 && resume.mode !== "start"
       ? '<div class="bar"><span style="width:' + pct.toFixed(1) + '%"></span></div>'
       : "";
+    const resumeLine = resume.label && resume.mode !== "start" ? resume.label : "";
+    const meta = [year + kind, resumeLine, where].filter(Boolean).join(" · ");
     return (
       '<article class="card' + (item.online ? "" : " off") + '" data-id="' + esc(item.id) + '">' +
         '<div class="poster-wrap">' +
-          '<button type="button" class="poster-hit" data-action="open" data-id="' + esc(item.id) + '">' +
+          '<button type="button" class="poster-hit" data-action="open" data-id="' + esc(item.id) + '" aria-label="Åpne ' + esc(item.title) + '">' +
             poster(item) + bar +
           "</button>" +
-          '<button type="button" class="more" data-action="menu" data-id="' + esc(item.id) + '">Mer</button>' +
+          '<button type="button" class="more" data-action="menu" data-id="' + esc(item.id) + '" aria-label="Mer for ' + esc(item.title) + '" title="Mer">Mer</button>' +
         "</div>" +
         '<button type="button" class="card-title" data-action="open" data-id="' + esc(item.id) + '">' + esc(item.title) + "</button>" +
-        '<p class="meta">' + esc(year + kind) + "</p>" +
-        '<p class="meta">' + esc(where) + "</p>" +
-        (resume.label && resume.mode !== "start" ? '<p class="meta">' + esc(resume.label) + "</p>" : "") +
+        '<p class="meta" title="' + esc(item.folder) + '">' + esc(meta) + "</p>" +
       "</article>"
     );
   }
@@ -137,79 +156,95 @@
     if (!items.length) return "";
     const shown = items.slice(0, 24).map(card).join("");
     const more = items.length > 24
-      ? '<button type="button" class="btn ghost" data-action="' + action.action + '" data-kind="' + esc(action.kind || "") + '" data-cat="' + esc(action.cat || "") + '">Vis alle</button>'
+      ? '<button type="button" class="see-all" data-action="' + action.action + '" data-kind="' + esc(action.kind || "") + '" data-cat="' + esc(action.cat || "") + '">Vis alle</button>'
       : "";
     return (
       '<section class="section">' +
         '<div class="row-head"><h2>' + esc(title) + "</h2>" + more + "</div>" +
         '<div class="row-line">' +
-          '<button type="button" class="arrow" data-action="scroll" data-dir="-1" aria-label="Rull til venstre">‹</button>' +
-          '<div class="scroller">' + shown + "</div>" +
-          '<button type="button" class="arrow" data-action="scroll" data-dir="1" aria-label="Rull til høyre">›</button>' +
+          '<button type="button" class="arrow prev" data-action="scroll" data-dir="-1" aria-label="Rull til venstre">' + svg(ic.left) + "</button>" +
+          '<div class="scroller" tabindex="0">' + shown + "</div>" +
+          '<button type="button" class="arrow next" data-action="scroll" data-dir="1" aria-label="Rull til høyre">' + svg(ic.right) + "</button>" +
         "</div>" +
       "</section>"
     );
   }
 
+  function navBtn(action, group, value, label, on) {
+    return '<button type="button" class="nav-link' + (on ? " on" : "") + '" data-action="' + action + '"' +
+      (group ? ' data-group="' + group + '"' : "") +
+      (value ? ' data-value="' + esc(value) + '"' : "") +
+      (action === "cat" ? ' data-id="' + esc(value) + '"' : "") +
+      ">" + esc(label) + "</button>";
+  }
+
   function renderFilters() {
-    const chips = [
-      ["alle", "Alle", "kind"],
-      ["film", "Filmer", "kind"],
-      ["serie", "Serier", "kind"],
-      ["usett", "Ikke sett", "watched"],
-      ["sett", "Sett", "watched"],
-    ];
-    let html = chips.map(function (chip) {
-      const on = (chip[2] === "kind" ? ui.kind : ui.watched) === chip[0];
-      return '<button type="button" class="chip' + (on ? " on" : "") + '" data-action="chip" data-group="' + chip[2] + '" data-value="' + chip[0] + '">' + chip[1] + "</button>";
-    }).join("");
-    html += library.categories.map(function (cat) {
-      const on = ui.category === cat.id;
-      return '<button type="button" class="chip' + (on ? " on" : "") + '" data-action="cat" data-id="' + esc(cat.id) + '">' + esc(cat.name) + "</button>";
-    }).join("");
-    html += '<button type="button" class="chip" data-action="new-cat">Ny kategori</button>';
-    html += '<label class="sr" for="sort">Sorter</label><select id="sort" aria-label="Sorter">' +
-      option("tittel", "Tittel A–Å") +
-      option("tittel-z", "Tittel Å–A") +
-      option("nyest", "Nyest lagt til") +
-      option("sist", "Sist sett") +
-      option("aar", "Årstall") +
-      "</select>";
+    const kindOn = !search.value.trim() && !ui.continueOnly && !ui.category;
+    let html = "";
+    html += navBtn("chip", "kind", "alle", "Alle", kindOn && ui.kind === "alle" && ui.watched === "alle");
+    html += navBtn("chip", "kind", "film", "Filmer", kindOn && ui.kind === "film");
+    html += navBtn("chip", "kind", "serie", "Serier", kindOn && ui.kind === "serie");
+    html += navBtn("chip", "watched", "usett", "Ikke sett", !search.value.trim() && !ui.continueOnly && ui.watched === "usett");
+    html += navBtn("chip", "watched", "sett", "Sett", !search.value.trim() && !ui.continueOnly && ui.watched === "sett");
+    library.categories.forEach(function (cat) {
+      html += navBtn("cat", "", cat.id, cat.name, ui.category === cat.id && !search.value.trim());
+    });
+    if (isGrid()) {
+      html += '<label class="sr" for="sort">Sorter</label><select id="sort" aria-label="Sorter">' +
+        option("tittel", "Tittel A–Å") +
+        option("tittel-z", "Tittel Å–A") +
+        option("nyest", "Nyest lagt til") +
+        option("sist", "Sist sett") +
+        option("aar", "Årstall") +
+        "</select>";
+    }
     filters.innerHTML = html;
     const sort = document.getElementById("sort");
-    sort.value = ui.sort;
-    sort.addEventListener("change", function () {
-      ui.sort = sort.value;
-      ui.page = 0;
-      renderView();
-    });
+    if (sort) {
+      sort.value = ui.sort;
+      sort.addEventListener("change", function () {
+        ui.sort = sort.value;
+        ui.page = 0;
+        renderView();
+      });
+    }
   }
 
   function option(value, label) {
     return '<option value="' + value + '">' + label + "</option>";
   }
 
+  function heroBlock(item, kicker) {
+    const resume = item.resume || {};
+    const kind = item.kind === "series" ? "Serie" : "Film";
+    const playLabel = resume.label || "Spill av";
+    return (
+      '<section class="hero">' +
+        '<div class="hero-bg" aria-hidden="true">' + poster(item, true) + "</div>" +
+        '<div class="hero-scrim"></div>' +
+        '<div class="hero-copy">' +
+          (kicker ? '<p class="kicker">' + esc(kicker) + "</p>" : "") +
+          "<h1>" + esc(item.title) + "</h1>" +
+          '<p class="hero-meta">' + esc((item.year ? item.year + " · " : "") + kind) + "</p>" +
+          '<p class="path">' + esc(item.folder) + "</p>" +
+          '<div class="actions">' +
+            '<button type="button" class="btn play" data-action="play" data-id="' + esc(item.id) + '">' + svg(ic.play) + esc(playLabel) + "</button>" +
+            '<button type="button" class="btn ghost" data-action="open" data-id="' + esc(item.id) + '">' + svg(ic.info) + "Mer info</button>" +
+            '<button type="button" class="btn ghost" data-action="reveal" data-id="' + esc(item.id) + '">' + svg(ic.folder) + "Vis i Utforsker</button>" +
+          "</div>" +
+        "</div>" +
+      "</section>"
+    );
+  }
+
   function renderHome() {
     const cont = continueItems();
     const movies = library.items.filter(function (item) { return item.kind === "movie"; });
     const series = library.items.filter(function (item) { return item.kind === "series"; });
-    let html = "";
-    if (cont[0]) {
-      const item = cont[0];
-      html +=
-        '<section class="hero">' +
-          poster(item) +
-          "<div>" +
-            '<p class="kicker">Fortsett der du slapp</p>' +
-            "<h1>" + esc(item.title) + "</h1>" +
-            '<p class="path">' + esc(item.folder) + "</p>" +
-            '<div class="actions">' +
-              '<button type="button" class="btn primary" data-action="play" data-id="' + esc(item.id) + '">' + esc(item.resume.label || "Spill av") + "</button>" +
-              '<button type="button" class="btn" data-action="open" data-id="' + esc(item.id) + '">Mer om filmen</button>' +
-              '<button type="button" class="btn" data-action="reveal" data-id="' + esc(item.id) + '">Vis i Utforsker</button>' +
-            "</div>" +
-          "</div>" +
-        "</section>";
+    let html = '<div class="home">';
+    const featured = cont[0] || library.items.find(function (item) { return item.online; }) || library.items[0];
+    if (featured) {
+      html += heroBlock(featured, cont[0] ? "Fortsett der du slapp" : "");
     }
     html += row("Fortsett å se", cont, { action: "show-continue" });
     html += row("Filmer", movies, { action: "show-kind", kind: "film" });
@@ -222,11 +257,12 @@
       html += '<div class="empty">Ingen filmer funnet ennå. Koble til harddisken og trykk Skann på nytt.</div>';
     }
     html += '<p class="foot">Filmene spilles i VLC. Siden kjører bare på denne PC-en.</p>';
+    html += "</div>";
     view.innerHTML = html;
   }
 
   function heading() {
-    if (search.value.trim()) return "Treff";
+    if (search.value.trim()) return "Treff på «" + search.value.trim() + "»";
     if (ui.kind === "film") return "Filmer";
     if (ui.kind === "serie") return "Serier";
     if (ui.watched === "sett") return "Sett";
@@ -245,17 +281,17 @@
     const pages = Math.max(1, Math.ceil(list.length / size));
     if (ui.page >= pages) ui.page = pages - 1;
     const slice = list.slice(ui.page * size, ui.page * size + size);
-    let html = '<div class="page-head"><h2>' + esc(heading()) + '</h2><p class="meta">' + list.length + "</p></div>";
+    let html = '<div class="page-head"><h2>' + esc(heading()) + '</h2><div class="actions"><p class="meta">' + list.length + '</p><button type="button" class="new-cat" data-action="new-cat">Ny kategori</button></div></div>';
     if (!slice.length) {
       html += '<div class="empty">Ingen treff. Prøv et annet søk, eller skann på nytt.</div>';
     } else {
       html += '<div class="grid">' + slice.map(card).join("") + "</div>";
     }
     if (pages > 1) {
-      html += '<div class="pager" style="margin-top:18px">' +
-        '<button type="button" class="btn" data-action="page" data-dir="-1"' + (ui.page === 0 ? " disabled" : "") + ">Forrige</button>" +
+      html += '<div class="pager" style="margin:18px 36px 0">' +
+        '<button type="button" class="btn ghost" data-action="page" data-dir="-1"' + (ui.page === 0 ? " disabled" : "") + ">Forrige</button>" +
         "<span>Side " + (ui.page + 1) + " av " + pages + "</span>" +
-        '<button type="button" class="btn" data-action="page" data-dir="1"' + (ui.page + 1 >= pages ? " disabled" : "") + ">Neste</button>" +
+        '<button type="button" class="btn ghost" data-action="page" data-dir="1"' + (ui.page + 1 >= pages ? " disabled" : "") + ">Neste</button>" +
         "</div>";
     }
     view.innerHTML = html;
@@ -263,7 +299,7 @@
 
   function renderDetail() {
     if (!detail) {
-      view.innerHTML = '<p class="note">Henter …</p>';
+      view.innerHTML = '<p class="note" style="padding:24px 36px">Henter …</p>';
       return;
     }
     const item = detail;
@@ -271,7 +307,7 @@
     const resume = item.resume || {};
     let episodes = "";
     if (item.kind === "series") {
-      episodes = '<div class="episodes">' + item.episodes.map(function (ep) {
+      episodes = '<h2 style="margin:22px 0 10px">Episoder</h2><div class="episodes">' + item.episodes.map(function (ep) {
         const mark = ep.finished ? "Sett" : (ep.position >= 30 ? "Fortsett fra " + formatMinute(ep.position) : "Ikke startet");
         return '<button type="button" class="ep" data-action="play" data-id="' + esc(item.id) + '" data-episode="' + esc(ep.id) + '">' +
           "<span>" + esc(ep.title) + "</span><small>" + esc(mark) + "</small></button>";
@@ -282,33 +318,35 @@
       return '<label><input type="checkbox" data-action="member" data-cat="' + esc(cat.id) + '"' + (on ? " checked" : "") + "> " + esc(cat.name) + "</label>";
     }).join("");
     view.innerHTML =
-      '<p><button type="button" class="btn" data-action="back">Tilbake</button></p>' +
-      '<article class="detail">' +
-        '<div class="poster-wrap">' + poster(item) + "</div>" +
-        "<div>" +
+      '<article class="billboard">' +
+        '<div class="hero-bg" aria-hidden="true">' + poster(item, true) + "</div>" +
+        '<div class="hero-scrim"></div>' +
+        '<div class="hero-copy">' +
+          '<p><button type="button" class="btn ghost" data-action="back">' + svg(ic.back) + "Tilbake</button></p>" +
           '<p class="kicker">' + kind + (item.year ? " · " + item.year : "") + "</p>" +
           "<h1>" + esc(item.title) + "</h1>" +
           (item.online ? "" : '<p class="note">Disken er ikke koblet til.</p>') +
-          "<h2 style=\"font-size:22px;margin-top:18px\">Hvor den ligger</h2>" +
-          '<div class="path-box">' + esc(item.folder) + "</div>" +
+          '<p class="path">' + esc(item.folder) + "</p>" +
           '<div class="actions">' +
-            '<button type="button" class="btn primary" data-action="play" data-id="' + esc(item.id) + '">' + esc(resume.label || "Spill av") + "</button>" +
-            '<button type="button" class="btn" data-action="play" data-id="' + esc(item.id) + '" data-from-start="1">Fra start</button>' +
-            '<button type="button" class="btn" data-action="reveal" data-id="' + esc(item.id) + '">Vis i Utforsker</button>' +
-            '<button type="button" class="btn" data-action="copy" data-path="' + esc(item.folder) + '">Kopier sti</button>' +
+            '<button type="button" class="btn play" data-action="play" data-id="' + esc(item.id) + '">' + svg(ic.play) + esc(resume.label || "Spill av") + "</button>" +
+            '<button type="button" class="btn ghost" data-action="play" data-id="' + esc(item.id) + '" data-from-start="1">Fra start</button>' +
+            '<button type="button" class="btn ghost" data-action="reveal" data-id="' + esc(item.id) + '">' + svg(ic.folder) + "Vis i Utforsker</button>" +
+            '<button type="button" class="btn ghost" data-action="copy" data-path="' + esc(item.folder) + '">Kopier sti</button>' +
           "</div>" +
-          '<p class="meta">Undertekster i mappen: ' + (item.subtitleCount || 0) + "</p>" +
-          '<div class="actions" style="margin-top:14px">' +
-            '<button type="button" class="btn" data-action="watched" data-finished="1">Merk som sett</button>' +
-            '<button type="button" class="btn" data-action="watched" data-finished="0">Merk som ikke sett</button>' +
-            '<button type="button" class="btn danger" data-action="trash" data-id="' + esc(item.id) + '">Legg i papirkurven</button>' +
-          "</div>" +
-          '<h2 style="font-size:22px;margin-top:22px">Kategorier</h2>' +
-          '<div class="checks">' + (cats || "<p class=\"meta\">Ingen kategorier ennå.</p>") + "</div>" +
-          '<button type="button" class="btn" data-action="new-cat">Ny kategori</button>' +
-          episodes +
         "</div>" +
-      "</article>";
+      "</article>" +
+      '<div class="detail-body">' +
+        '<p class="meta">Undertekster i mappen: ' + (item.subtitleCount || 0) + "</p>" +
+        '<div class="actions detail-tools">' +
+          '<button type="button" class="btn ghost" data-action="watched" data-finished="1">Merk som sett</button>' +
+          '<button type="button" class="btn ghost" data-action="watched" data-finished="0">Merk som ikke sett</button>' +
+          '<button type="button" class="btn danger" data-action="trash" data-id="' + esc(item.id) + '">Legg i papirkurven</button>' +
+        "</div>" +
+        "<h2 style=\"margin:22px 0 8px\">Kategorier</h2>" +
+        '<div class="checks">' + (cats || "<p class=\"meta\">Ingen kategorier ennå.</p>") + "</div>" +
+        '<button type="button" class="btn ghost" data-action="new-cat">Ny kategori</button>' +
+        episodes +
+      "</div>";
   }
 
   function formatMinute(seconds) {
@@ -324,24 +362,24 @@
 
   function renderSettings() {
     const roots = (library.roots || []).map(function (root) {
-      return '<div class="root"><span>' + esc(root) + '</span><button type="button" class="btn ghost" data-action="drop-root" data-path="' + esc(root) + '">Fjern</button></div>';
+      return '<div class="root"><span>' + esc(root) + '</span><button type="button" class="btn text" data-action="drop-root" data-path="' + esc(root) + '">Fjern</button></div>';
     }).join("");
     view.innerHTML =
       '<div class="settings">' +
-        '<p><button type="button" class="btn" data-action="back">Tilbake</button></p>' +
+        '<p><button type="button" class="btn ghost" data-action="back">' + svg(ic.back) + "Tilbake</button></p>" +
         "<h1>Innstillinger</h1>" +
         "<p>Tom liste betyr at vi leter i Videoer, Nedlastinger, Skrivebord, Dokumenter og på alle andre disker. C: skannes ikke fra rot, det er for tregt.</p>" +
         '<div class="field"><h2>Mapper</h2><div class="roots">' + (roots || "<p class=\"meta\">Standardmapper.</p>") + "</div>" +
           '<input id="root-input" type="text" placeholder="Lim inn en sti, for eksempel D:\\Filmer">' +
-          '<div class="actions"><button type="button" class="btn" id="add-root">Legg til mappe</button>' +
-          '<button type="button" class="btn" id="browse">Bla gjennom</button>' +
-          '<button type="button" class="btn ghost" id="clear-roots">Bruk standardmapper</button></div></div>' +
+          '<div class="actions"><button type="button" class="btn ghost" id="add-root">Legg til mappe</button>' +
+          '<button type="button" class="btn ghost" id="browse">Bla gjennom</button>' +
+          '<button type="button" class="btn text" id="clear-roots">Bruk standardmapper</button></div></div>' +
         '<div class="field"><h2>VLC</h2><p class="meta">La feltet stå tomt hvis VLC ligger på vanlig sted.</p>' +
           '<input id="vlc-path" type="text" value="' + esc(library.vlcPath || "") + '" placeholder="C:\\Program Files\\VideoLAN\\VLC\\vlc.exe"></div>' +
         '<div class="field"><h2>Flere plakater</h2><p class="meta">Valgfritt. Uten nøkkel hentes bilder fra Wikipedia og TVMaze. En gratis nøkkel fra themoviedb.org gir ofte penere plakater.</p>' +
           '<input id="tmdb-key" type="password" value="' + esc(library.tmdbKey || "") + '" autocomplete="off"></div>' +
-        '<div class="actions"><button type="button" class="btn primary" id="save-settings">Lagre</button>' +
-          '<button type="button" class="btn" id="make-shortcut">Lag snarvei på skrivebordet</button></div>' +
+        '<div class="actions"><button type="button" class="btn play" id="save-settings">Lagre</button>' +
+          '<button type="button" class="btn ghost" id="make-shortcut">Lag snarvei på skrivebordet</button></div>' +
       "</div>";
     document.getElementById("add-root").onclick = function () {
       const value = document.getElementById("root-input").value.trim();
@@ -392,20 +430,32 @@
     );
   }
 
+  function syncChrome() {
+    const onHome = location.hash !== "#/innstillinger" && location.hash.indexOf("#/film/") !== 0 && !isGrid();
+    document.body.classList.toggle("is-page", !onHome);
+    if (window.scrollY > 24) topbar.classList.add("is-solid");
+    else if (onHome) topbar.classList.remove("is-solid");
+    else topbar.classList.add("is-solid");
+  }
+
   function renderView() {
     closeMenu();
     if (location.hash === "#/innstillinger") {
       filters.hidden = true;
       renderSettings();
+      syncChrome();
+      return;
+    }
+    if (location.hash.indexOf("#/film/") === 0) {
+      filters.hidden = true;
+      renderDetail();
+      syncChrome();
       return;
     }
     filters.hidden = false;
-    if (location.hash.indexOf("#/film/") === 0) {
-      renderDetail();
-      return;
-    }
     if (isGrid()) renderGrid();
     else renderHome();
+    syncChrome();
   }
 
   function render() {
@@ -497,7 +547,7 @@
           "VLC ble ikke funnet",
           "<p>Filmene spilles bare i VLC, ikke i nettleseren. Installer VLC, og trykk Spill av igjen.</p>" +
             '<p><a href="https://www.videolan.org/vlc/" target="_blank" rel="noopener">Last ned VLC</a></p>',
-          '<button type="button" class="btn primary" data-action="close-dialog">Lukk</button>'
+          '<button type="button" class="btn play" data-action="close-dialog">Lukk</button>'
         );
         return;
       }
@@ -530,11 +580,11 @@
     const item = itemById(id);
     if (!item) return;
     menu.innerHTML =
-      '<button type="button" data-action="play" data-id="' + esc(id) + '">Spill av</button>' +
-      '<button type="button" data-action="play" data-id="' + esc(id) + '" data-from-start="1">Fra start</button>' +
-      '<button type="button" data-action="reveal" data-id="' + esc(id) + '">Vis i Utforsker</button>' +
-      '<button type="button" data-action="add-to-cat" data-id="' + esc(id) + '">Legg i kategori</button>' +
-      '<button type="button" data-action="trash" data-id="' + esc(id) + '">Legg i papirkurven</button>';
+      '<button type="button" role="menuitem" data-action="play" data-id="' + esc(id) + '">Spill av</button>' +
+      '<button type="button" role="menuitem" data-action="play" data-id="' + esc(id) + '" data-from-start="1">Fra start</button>' +
+      '<button type="button" role="menuitem" data-action="reveal" data-id="' + esc(id) + '">Vis i Utforsker</button>' +
+      '<button type="button" role="menuitem" data-action="add-to-cat" data-id="' + esc(id) + '">Legg i kategori</button>' +
+      '<button type="button" role="menuitem" data-action="trash" data-id="' + esc(id) + '">Legg i papirkurven</button>';
     menu.hidden = false;
     menu.style.left = "8px";
     menu.style.top = "8px";
@@ -543,6 +593,8 @@
     const top = Math.max(8, Math.min(y, window.innerHeight - rect.height - 8));
     menu.style.left = left + "px";
     menu.style.top = top + "px";
+    const first = menu.querySelector("button");
+    if (first) first.focus();
   }
 
   function askTrash(id, episodeId) {
@@ -557,7 +609,7 @@
       "Papirkurv",
       "<p>" + lead + "</p><div class=\"path-box\">" + esc(folder) + "</div><p>Du kan hente det tilbake fra papirkurven i Windows.</p>",
       '<button type="button" class="btn danger" id="confirm-trash">Legg i papirkurven</button>' +
-        '<button type="button" class="btn" data-action="close-dialog">Avbryt</button>'
+        '<button type="button" class="btn ghost" data-action="close-dialog">Avbryt</button>'
     );
     document.getElementById("confirm-trash").onclick = function () {
       closeDialog();
@@ -578,7 +630,7 @@
     openDialog(
       "Ny kategori",
       '<label>Navn<input id="cat-name" type="text" maxlength="40" placeholder="For eksempel Norske filmer"></label>',
-      '<button type="button" class="btn primary" id="save-cat">Lagre</button><button type="button" class="btn" data-action="close-dialog">Avbryt</button>'
+      '<button type="button" class="btn play" id="save-cat">Lagre</button><button type="button" class="btn ghost" data-action="close-dialog">Avbryt</button>'
     );
     const input = document.getElementById("cat-name");
     input.focus();
@@ -607,7 +659,7 @@
     openDialog(
       "Legg i kategori",
       '<div class="checks">' + boxes + "</div>",
-      '<button type="button" class="btn primary" id="save-member">Ferdig</button>'
+      '<button type="button" class="btn play" id="save-member">Ferdig</button>'
     );
     document.getElementById("save-member").onclick = function () {
       const jobs = Array.from(dialog.querySelectorAll("input[type=checkbox]")).map(function (box) {
@@ -687,7 +739,7 @@
     }
     if (action === "scroll") {
       const scroller = target.parentElement.querySelector(".scroller");
-      if (scroller) scroller.scrollBy({ left: Number(target.getAttribute("data-dir")) * 420 });
+      if (scroller) scroller.scrollBy({ left: Number(target.getAttribute("data-dir")) * 480 });
       return;
     }
     if (action === "open") {
@@ -778,11 +830,28 @@
       closeMenu();
       closeDialog();
     }
-    if (event.key === "/" && document.activeElement !== search && !event.target.closest("input, textarea")) {
+    if (event.key === "/" && document.activeElement !== search && !event.target.closest("input, textarea, select")) {
       event.preventDefault();
       search.focus();
     }
+    if ((event.key === "ArrowRight" || event.key === "ArrowLeft") && !event.target.closest("input, textarea, select, #menu, #dialog")) {
+      const card = event.target.closest(".card");
+      const scroller = (card && card.parentElement) || document.querySelector(".scroller");
+      if (!scroller || !scroller.classList.contains("scroller")) return;
+      const cards = Array.prototype.slice.call(scroller.querySelectorAll(".poster-hit"));
+      if (!cards.length) return;
+      const current = document.activeElement && document.activeElement.closest(".card");
+      let index = current ? cards.indexOf(current.querySelector(".poster-hit")) : 0;
+      if (index < 0) index = 0;
+      index += event.key === "ArrowRight" ? 1 : -1;
+      if (index < 0 || index >= cards.length) return;
+      event.preventDefault();
+      cards[index].focus();
+      cards[index].scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
   });
+
+  window.addEventListener("scroll", syncChrome, { passive: true });
 
   document.getElementById("scan").onclick = function () {
     api("/api/scan", {}).then(function () {

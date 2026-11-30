@@ -9,20 +9,23 @@
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
-  <header class="top">
+  <header class="top" id="top">
     <a class="brand" href="#/">
-      <img src="/icon.png" width="44" height="44" alt="">
-      <span>Mine filmer</span>
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-name">Mine filmer</span>
     </a>
+    <nav id="filters" class="filters" aria-label="Filter"></nav>
     <label class="search">
-      <span class="sr">Søk</span>
+      <span class="sr">Søk etter film eller serie</span>
+      <svg class="search-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
       <input id="q" type="search" placeholder="Søk etter film eller serie" autocomplete="off" enterkeyhint="search">
     </label>
-    <button type="button" class="btn" id="scan">Skann på nytt</button>
-    <button type="button" class="btn ghost" id="settings">Innstillinger</button>
+    <div class="top-actions">
+      <button type="button" class="btn text" id="scan">Skann på nytt</button>
+      <button type="button" class="btn text" id="settings">Innstillinger</button>
+    </div>
   </header>
   <div id="banner" class="banner" hidden></div>
-  <nav id="filters" class="filters" aria-label="Filter"></nav>
   <main id="view" tabindex="-1"></main>
   <div id="menu" class="menu" hidden role="menu"></div>
   <div id="dialog" class="dialog-back" hidden></div>
