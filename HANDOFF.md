@@ -133,21 +133,20 @@ Reject any static path containing `..`.
 
 ## UI (Norwegian, large, calm)
 
-Warm cinema, not a Netflix logo copy: background `#12110f`, raised `#1c1a17`, text `#f7f3ea`, muted `#c9c0b2`, accent gold `#e8b86d`. Titles in Georgia (installed on Windows). UI in Segoe UI. Base font 18px. Buttons at least 44px tall. No hover-only controls.
+Netflix-like library, not a gold dashboard: background `#141414`, surfaces `#181818` / `#000`, text `#ffffff`, muted `#b3b3b3`, accent red `#e50914` used sparingly (wordmark, active nav underline, progress bar). No gold, no Georgia, no glass, no backdrop-filter, no webfonts. UI and titles in `"Segoe UI Variable", "Segoe UI", Tahoma, sans-serif`. Base font 20px. Hero titles 36–48px. Buttons at least 48px tall. Visible `:focus-visible`. No hover-only controls. Honor `prefers-reduced-motion`.
 
-Always-visible title under every poster (he cannot rely on hover). Path on the card can be the drive + folder in 16px `#c9c0b2`; the detail view shows the full path in a box.
+Always-visible title under every poster (he cannot rely on hover). Card meta is one 16px line (year, kind, short path, ellipsis). The detail / hero view shows the full folder path.
 
 Shell:
 
-- Header: wordmark "Mine filmer", tall search "Søk etter film eller serie", button "Skann på nytt"
-- Chips: Alle, Filmer, Serier, Ikke sett, Sett, one chip per category, "Ny kategori"
-- Sort `<select>`: Tittel A–Å, Tittel Å–A, Nyest lagt til, Sist sett, Årstall
-- Hero when something is unfinished: "Fortsett der du slapp", huge title, "Fortsett fra 1 t 4 min", full path, "Vis i Utforsker"
-- Rows: Fortsett å se, Filmer, Serier, then each category. Horizontal scroll **and** arrow buttons. Cap a row at 24 cards plus "Vis alle".
+- Fixed header over the billboard: red play-mark + wordmark "Mine filmer", text links Alle / Filmer / Serier / Ikke sett / Sett plus one link per category, search "Søk etter film eller serie", "Skann på nytt", "Innstillinger". Header turns solid black when not on the home billboard.
+- Sort `<select>` (Tittel A–Å, Tittel Å–A, Nyest lagt til, Sist sett, Årstall) only on grid/search/category pages. "Ny kategori" lives on those pages and on the detail view, not in the top nav.
+- Billboard when something is unfinished (else the first online title): full-bleed poster with left/bottom gradient scrims, kicker "Fortsett der du slapp", huge title, year, full path, white play button, "Mer info", "Vis i Utforsker". Inline SVG icons, not emoji.
+- Rows: Fortsett å se, Filmer, Serier, then each category. Horizontal scroll **and** always-visible arrow buttons. Cap a row at 24 cards plus "Vis alle". `content-visibility` on rows. Posters `loading=lazy` + `decoding=async`.
 - "Vis alle" and search results: grid, 24 per page, big "Neste" / "Forrige".
-- Detail: Tilbake, poster, huge title, year, path box, "Kopier sti", "Vis i Utforsker", primary play, "Fra start", episodes as big rows, category checkboxes, "Legg i papirkurven".
-- Context menu and Mer: Spill av, Fortsett, Fra start, Vis i Utforsker, Legg i kategori, Legg i papirkurven.
-- Innstillinger (own view): folders to scan, paste path, "Bla gjennom", "Bruk alle disker", VLC path, optional TMDB key, "Lag snarvei på skrivebordet".
+- Detail: the same billboard treatment, Tilbake, year, full path, primary play, "Fra start", "Vis i Utforsker", "Kopier sti", then "Merk som sett/ikke sett", "Legg i papirkurven", category checkboxes, episodes as big rows.
+- Context menu and Mer: Spill av, Fra start, Vis i Utforsker, Legg i kategori, Legg i papirkurven. Right-click still works. Arrow keys move between posters in a row.
+- Innstillinger (own view): folders to scan, paste path, "Bla gjennom", "Bruk standardmapper", VLC path, optional TMDB key, "Lag snarvei på skrivebordet".
 - Empty: "Ingen filmer funnet ennå. Koble til harddisken og trykk Skann på nytt."
 - Scanning banner with live count. Do not freeze the page.
 - Confirm trash by naming the folder. Tell him he can restore from Papirkurven.

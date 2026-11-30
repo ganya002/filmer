@@ -1,12 +1,12 @@
 {
   "project": "Mine filmer",
   "summary": "Local Norwegian movie/series library for an old Windows 10 laptop. Netflix-like, lightweight, opens VLC, remembers playback position, categories, posters, recycle bin, desktop shortcut.",
-  "phase": "published",
-  "updated": "2026-11-27T10:20:00Z",
+  "phase": "ui-redesign-unpushed",
+  "updated": "2026-11-30T08:31:33Z",
   "owner_github": "ganya002",
   "repository": "https://github.com/ganya002/filmer",
   "language_ui": "nb-NO",
-  "next_step": "Only change this if Gabriel asks for a follow-up. Read HANDOFF.md before editing. Run python3 -m unittest discover -s tests. Do not swap the stack.",
+  "next_step": "Gabriel is reviewing screenshots of the Netflix-style frontend. Do not push until he says so. After his OK, push main (never force-push). If he wants tweaks, edit web/index.html, web/styles.css, and web/app.js, keep the stdlib Python stack, and run python3 -m unittest discover -s tests. Read HANDOFF.md before editing.",
   "done": [
     "Stdlib Python server on 127.0.0.1:47631",
     "Drive scanner, movie/series grouping, Norwegian UI",
@@ -17,7 +17,11 @@
     "Desktop shortcut installer for Windows 10",
     "App icon",
     "Unit tests",
-    "Published to https://github.com/ganya002/filmer"
+    "Published to https://github.com/ganya002/filmer",
+    "Frontend redesigned: Netflix-like billboard, poster rows, red accent, no gold/Georgia dashboard. Commits are local only until Gabriel reviews screenshots."
   ],
-  "not_done": []
+  "not_done": [
+    "Push the UI redesign after Gabriel approves the screenshots",
+    "Install and test on the step-dad Windows 10 laptop"
+  ]
 }
